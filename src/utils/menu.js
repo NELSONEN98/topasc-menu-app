@@ -66,16 +66,30 @@ export const promosQueOcultan = (items, hoy = fechaLocalHoy()) => {
 export const idsOcultosPorPromo = (items, hoy = fechaLocalHoy()) =>
   new Set(promosQueOcultan(items, hoy).keys());
 
+// Una promo fuera de su ventana de fechas no se vende: ni vencida ni antes de
+// arrancar. Solo aplica a `esPromo` — un producto comun que alguna vez fue
+// promo y quedo con fechas cargadas no puede desaparecer de la carta por eso.
+const esPromoFueraDeFecha = (item, hoy) =>
+  item.esPromo === true && !estaVigente(item, hoy);
+
 /**
- * El menu sin los productos que hoy tapa una promo.
+ * El menu que el cliente puede pedir hoy: sin las promos que estan fuera de su
+ * ventana de fechas, y sin los productos que tapa una promo vigente.
  *
- * Cuando no hay nada tapado devuelve el MISMO array que entro, no una copia:
+ * Las promos fuera de fecha se sacan ACA y no solo en el carrusel: antes el
+ * carrusel las filtraba pero "Todos" y su categoria no, y una promo vencida se
+ * seguia pudiendo pedir al precio de promo.
+ *
+ * Cuando no hay nada que sacar devuelve el MISMO array que entro, no una copia:
  * asi los useMemo que dependen de esto no se recalculan en cada render por un
  * `[]` nuevo, que es el caso normal (la mayoria de los dias no hay promo).
  */
 export const itemsVisibles = (items, hoy = fechaLocalHoy()) => {
   const ocultos = idsOcultosPorPromo(items, hoy);
-  if (ocultos.size === 0) return items;
+  const hayFueraDeFecha = items.some((item) => esPromoFueraDeFecha(item, hoy));
+  if (ocultos.size === 0 && !hayFueraDeFecha) return items;
 
-  return items.filter((item) => !ocultos.has(item._id));
+  return items.filter(
+    (item) => !ocultos.has(item._id) && !esPromoFueraDeFecha(item, hoy)
+  );
 };

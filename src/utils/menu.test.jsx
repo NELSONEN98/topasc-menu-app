@@ -103,6 +103,49 @@ describe('itemsVisibles — una promo que no está corriendo no tapa nada', () =
   });
 });
 
+describe('itemsVisibles — una promo fuera de su ventana no se vende', () => {
+  test('una promo vencida no llega al menú', () => {
+    // El bug: dejaba de tapar productos, pero ella seguía en "Todos" y en su
+    // categoría, pedible al precio de promo semanas después de terminar.
+    const menu = itemsVisibles(
+      [SALCHIPAPA, promo({ ocultaItemIds: ['item_salchi'], vigenteHasta: '2026-09-17' })],
+      HOY
+    );
+
+    expect(menu.map((i) => i._id)).toEqual(['item_salchi']);
+  });
+
+  test('una promo que todavía no arrancó no llega al menú', () => {
+    const menu = itemsVisibles([SALCHIPAPA, promo({ vigenteDesde: '2026-09-20' })], HOY);
+
+    expect(menu.map((i) => i._id)).toEqual(['item_salchi']);
+  });
+
+  test('el último día de vigencia la promo se sigue viendo', () => {
+    const menu = itemsVisibles([SALCHIPAPA, promo({ vigenteHasta: HOY })], HOY);
+
+    expect(menu.map((i) => i._id)).toContain('item_promo');
+  });
+
+  test('una promo sin fechas se sigue viendo', () => {
+    // Sin ventana, la decide solo el switch del admin, como antes del campo.
+    const menu = itemsVisibles([SALCHIPAPA, promo()], HOY);
+
+    expect(menu.map((i) => i._id)).toContain('item_promo');
+  });
+
+  test('un producto común con fechas viejas no se esconde', () => {
+    // La vigencia es de las promos: si un producto dejó de ser promo pero quedó
+    // con las fechas cargadas, no puede desaparecer de la carta por eso.
+    const menu = itemsVisibles(
+      [{ ...SALCHIPAPA, esPromo: false, vigenteHasta: '2026-01-01' }],
+      HOY
+    );
+
+    expect(menu.map((i) => i._id)).toEqual(['item_salchi']);
+  });
+});
+
 describe('itemsVisibles — casos borde de los datos', () => {
   test('una promo NO se tapa a sí misma', () => {
     // Un id copiado a mano o un dato viejo haría desaparecer la promo justo el
