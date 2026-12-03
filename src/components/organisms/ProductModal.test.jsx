@@ -692,3 +692,52 @@ describe('ProductModal — que se guarda', () => {
     expect(onSave.mock.calls[0][0].sedeIds).toEqual([]);
   });
 });
+
+describe('ProductModal — presas del almuerzo', () => {
+  const agregarPresa = (usuario) =>
+    usuario.click(screen.getByRole('button', { name: /Agregar presa/ }));
+
+  test('se pueden cargar DOS presas, cada una en su fila (regresion)', async () => {
+    // El bug real: el campo era un solo texto separado por comas, el admin
+    // escribio "Pechuga" y no encontro como agregar "Pernil".
+    const usuario = userEvent.setup();
+    const { onSave } = abrir();
+
+    await agregarPresa(usuario);
+    await usuario.type(screen.getByLabelText('Presa 1'), 'Pechuga');
+    await agregarPresa(usuario);
+    await usuario.type(screen.getByLabelText('Presa 2'), 'Pernil');
+    await guardar(usuario, /Agregar producto/);
+
+    expect(onSave.mock.calls[0][0].presas).toEqual(['Pechuga', 'Pernil']);
+  });
+
+  test('quitar una fila la saca de lo que se envia', async () => {
+    const usuario = userEvent.setup();
+    const { onSave } = abrir();
+
+    await agregarPresa(usuario);
+    await usuario.type(screen.getByLabelText('Presa 1'), 'Pechuga');
+    await agregarPresa(usuario);
+    await usuario.type(screen.getByLabelText('Presa 2'), 'Pernil');
+    await usuario.click(screen.getByRole('button', { name: 'Quitar presa 1' }));
+    await guardar(usuario, /Agregar producto/);
+
+    expect(onSave.mock.calls[0][0].presas).toEqual(['Pernil']);
+  });
+
+  test('al editar, muestra las presas que el producto ya tiene', () => {
+    abrir({
+      product: {
+        _id: 'item_almuerzo',
+        nombre: 'Almurso',
+        categoriaId: 'cat_1',
+        precio: 15000,
+        presas: ['Pechuga', 'Pernil'],
+      },
+    });
+
+    expect(screen.getByLabelText('Presa 1')).toHaveValue('Pechuga');
+    expect(screen.getByLabelText('Presa 2')).toHaveValue('Pernil');
+  });
+});

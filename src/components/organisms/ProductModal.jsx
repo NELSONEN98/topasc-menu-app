@@ -56,11 +56,12 @@ export const ProductModal = ({
     // mano para un conjunto de tamaños que es FIJO. Se convierte a array al
     // guardar (ver useProductosAdmin).
     presentaciones: {},
-    // Texto separado por comas ("Pechuga, Pernil") y no una lista de filas: son
-    // dos o tres palabras cortas, y un input con "+ agregar" por cada una es mas
-    // formulario del que el dato merece. Se parte en array al guardar (ver
-    // useProductosAdmin) y el servidor limpia vacios y duplicados.
-    presas: '',
+    // Una fila por presa y NO un texto separado por comas. Se probo con comas y
+    // fallo en el primer uso real: un solo campo de texto se lee como "una
+    // presa", el admin escribio una y no encontro como agregar la segunda. Las
+    // filas vacias se descartan al guardar (ver useProductosAdmin) y el
+    // servidor ademas limpia duplicados.
+    presas: [],
     descripcion: '',
     ingredientes: [],
     imagenUrl: '',
@@ -102,7 +103,7 @@ export const ProductModal = ({
         presentaciones: Object.fromEntries(
           (product.presentaciones ?? []).map((p) => [p.tamano, p.precio])
         ),
-        presas: (product.presas ?? []).join(', '),
+        presas: product.presas ?? [],
         descripcion: product.descripcion || '',
         ingredientes: product.ingredientes || [],
         imagenUrl: product.imagenUrl || '',
@@ -140,7 +141,7 @@ export const ProductModal = ({
         marca: '',
         sabor: '',
         presentaciones: {},
-        presas: '',
+        presas: [],
         descripcion: '',
         ingredientes: [],
         imagenUrl: '',
@@ -288,6 +289,23 @@ export const ProductModal = ({
     return [...porCategoria.entries()];
   }, [productos, categorias, product?._id]);
 
+  // Las tres operaciones de la lista de presas. Por indice y no por nombre: dos
+  // filas pueden estar vacias (o repetidas) mientras el admin escribe.
+  const agregarPresa = () =>
+    setFormData((prev) => ({ ...prev, presas: [...prev.presas, ''] }));
+
+  const cambiarPresa = (indice, valor) =>
+    setFormData((prev) => ({
+      ...prev,
+      presas: prev.presas.map((actual, i) => (i === indice ? valor : actual)),
+    }));
+
+  const quitarPresa = (indice) =>
+    setFormData((prev) => ({
+      ...prev,
+      presas: prev.presas.filter((_, i) => i !== indice),
+    }));
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     // Los dos precios pasan por `numeroDeInput`, que mantiene '' como estado
@@ -361,7 +379,7 @@ export const ProductModal = ({
         presentaciones: mismasVariantes ? prev.presentaciones : {},
         // El campo se esconde en bebidas: si quedara cargado, una gaseosa le
         // pediria al cliente elegir entre pechuga y pernil.
-        presas: aBebidas ? '' : prev.presas,
+        presas: aBebidas ? [] : prev.presas,
       };
     });
   };
@@ -563,23 +581,43 @@ export const ProductModal = ({
               aunque la categoría sea de bebidas, para poder sacarlas.
             */}
             {(!esCategoriaDeBebida(categorias, formData.categoriaId) ||
-              formData.presas !== '') && (
+              formData.presas.length > 0) && (
             <div className="form-group">
-              <label htmlFor="presas">Presas a elegir</label>
-              <input
-                id="presas"
-                type="text"
-                name="presas"
-                value={formData.presas}
-                onChange={handleChange}
-                placeholder="Ej: Pechuga, Pernil"
-                autoComplete="off"
-              />
+              <span className="form-subtitulo">Presas a elegir</span>
               <small className="form-ayuda">
-                Separadas por coma. Si cargás dos o más, el cliente{' '}
-                <strong>tiene que elegir una</strong> antes de agregarlo, y el precio no
-                cambia. Dejalo vacío si el producto no lleva presa.
+                Si cargás dos o más (ej: Pechuga y Pernil), el cliente{' '}
+                <strong>tiene que elegir una</strong> antes de agregarlo. El precio no
+                cambia. Si el producto no lleva presa, no agregues ninguna.
               </small>
+
+              {formData.presas.length > 0 && (
+                <div className="presas">
+                  {formData.presas.map((presa, indice) => (
+                    <div key={indice} className="presas__fila">
+                      <input
+                        type="text"
+                        value={presa}
+                        onChange={(e) => cambiarPresa(indice, e.target.value)}
+                        placeholder={indice === 0 ? 'Ej: Pechuga' : 'Ej: Pernil'}
+                        aria-label={`Presa ${indice + 1}`}
+                        autoComplete="off"
+                      />
+                      <button
+                        type="button"
+                        className="presas__quitar"
+                        onClick={() => quitarPresa(indice)}
+                        aria-label={`Quitar presa ${indice + 1}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <button type="button" className="presas__agregar" onClick={agregarPresa}>
+                + Agregar presa
+              </button>
             </div>
             )}
           </fieldset>

@@ -122,10 +122,9 @@ export const useProductosAdmin = () => {
 
     const seVendePorTamano = presentaciones.length > 0;
 
-    // "Pechuga, Pernil" -> ['Pechuga', 'Pernil']. El servidor vuelve a limpiar
-    // (vacios, duplicados): este corte es solo para que viaje como lista.
-    const presas = (formData.presas ?? '')
-      .split(',')
+    // Se descartan las filas que quedaron vacias (apretar "+ Agregar presa" y
+    // no escribir nada). El servidor vuelve a limpiar vacios y duplicados.
+    const presas = (formData.presas ?? [])
       .map((presa) => presa.trim())
       .filter(Boolean);
 

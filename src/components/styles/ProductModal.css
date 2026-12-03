@@ -403,6 +403,76 @@
 }
 
 /* ============================================================
+   PRESAS — una fila por presa, con su boton de quitar
+   ============================================================ */
+
+.presas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* El input se lleva todo el ancho y el boton queda fijo a la derecha:
+   `minmax(0, 1fr)` y no `1fr` para que un nombre largo no empuje el boton
+   fuera del modal en un celular angosto. */
+.presas__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.presas__fila input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 44x44: se toca con el pulgar, y un ✕ chico al lado del input invita a
+   borrar la fila equivocada. */
+.presas__quitar {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #E0D5C7;
+  border-radius: 6px;
+  background: #FFF;
+  color: #8A7F72;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.presas__quitar:hover {
+  border-color: #E11E2B;
+  color: #E11E2B;
+}
+
+/* Punteado: se lee como "aca va una mas", no como una accion del formulario
+   que compita con Guardar. */
+.presas__agregar {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1.5px dashed #C9BCA1;
+  border-radius: 6px;
+  background: transparent;
+  color: #241C15;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.presas__agregar:hover {
+  border-color: #FFB81C;
+  background: #FFF8E6;
+}
+
+.presas__quitar:focus-visible,
+.presas__agregar:focus-visible {
+  outline: 2px solid #E11E2B;
+  outline-offset: 2px;
+}
+
+/* ============================================================
    LISTA DE SELECCION — muchos items, altura acotada y scroll propio
    ============================================================ */
 .form-subtitulo {
