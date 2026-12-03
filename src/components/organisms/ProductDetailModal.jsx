@@ -403,7 +403,7 @@ export const ProductDetailModal = ({
           {ofrecePresa && !soloLectura && (
             <div className="detail-section">
               <div className="detail-section__header">
-                <span className="detail-section__title">¿Qué presa querés?</span>
+                <span className="detail-section__title">¿Cuál presa quieres?</span>
                 <span className="detail-section__badge detail-section__badge--required">
                   Obligatorio
                 </span>
@@ -656,7 +656,7 @@ export const ProductDetailModal = ({
               {puedeAgregar
                 ? `Agregar · ${formatPrice(total)}`
                 : !presaResuelta
-                  ? 'Elegí la presa'
+                  ? 'Elige la presa'
                   : !tamanoResuelto
                     // La misma pregunta de la categoría: el texto dice QUE falta, y
                     // "Elegí el tamaño" en unas alitas mandaría a buscar un tamaño

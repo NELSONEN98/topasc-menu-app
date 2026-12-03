@@ -329,10 +329,10 @@ describe('ProductDetailModal — presa del almuerzo', () => {
   test('pregunta la presa y bloquea el agregar hasta elegir', () => {
     abrir(ALMUERZO);
 
-    expect(screen.getByText(/Qué presa querés/)).toBeInTheDocument();
+    expect(screen.getByText(/Cuál presa quieres/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pechuga' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pernil' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Elegí la presa/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Elige la presa/ })).toBeDisabled();
   });
 
   test('elegir la presa NO cambia el precio', async () => {
@@ -381,7 +381,7 @@ describe('ProductDetailModal — presa del almuerzo', () => {
     const usuario = userEvent.setup();
     abrirConCarrito({ ...ALMUERZO, presas: ['Pechuga'] });
 
-    expect(screen.queryByText(/Qué presa querés/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cuál presa quieres/)).not.toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: /Agregar/ }));
 
     expect(carrito()[0].presa).toBe('Pechuga');
@@ -390,7 +390,7 @@ describe('ProductDetailModal — presa del almuerzo', () => {
   test('un producto sin presas no pregunta nada', () => {
     abrir({ ...ALMUERZO, presas: undefined });
 
-    expect(screen.queryByText(/Qué presa querés/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cuál presa quieres/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Agregar/ })).toBeEnabled();
   });
 

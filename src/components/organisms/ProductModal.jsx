@@ -585,7 +585,7 @@ export const ProductModal = ({
             <div className="form-group">
               <span className="form-subtitulo">Presas a elegir</span>
               <small className="form-ayuda">
-                Si cargás dos o más (ej: Pechuga y Pernil), el cliente{' '}
+                Si cargas dos o más (ej: Pechuga y Pernil), el cliente{' '}
                 <strong>tiene que elegir una</strong> antes de agregarlo. El precio no
                 cambia. Si el producto no lleva presa, no agregues ninguna.
               </small>
