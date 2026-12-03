@@ -177,6 +177,7 @@ export const Cart = ({
       salsasBase: item.salsas?.length ? item.salsas : undefined,
       salsasExtra: item.salsasExtra?.length ? item.salsasExtra : undefined,
       preparacion: item.preparacion ?? undefined,
+      presa: item.presa ?? undefined,
       presentacion: item.presentacion ?? undefined,
       notas: item.comentario || undefined,
     }));

@@ -122,6 +122,13 @@ export const useProductosAdmin = () => {
 
     const seVendePorTamano = presentaciones.length > 0;
 
+    // "Pechuga, Pernil" -> ['Pechuga', 'Pernil']. El servidor vuelve a limpiar
+    // (vacios, duplicados): este corte es solo para que viaje como lista.
+    const presas = (formData.presas ?? '')
+      .split(',')
+      .map((presa) => presa.trim())
+      .filter(Boolean);
+
     const precio = aNumero(formData.precio);
     // Cuando se vende por tamaños el precio de arriba lo deriva el servidor del
     // más barato, así que exigirlo acá frenaría un alta perfectamente válida: el
@@ -179,6 +186,10 @@ export const useProductosAdmin = () => {
             marca: formData.marca || undefined,
             sabor: formData.sabor || undefined,
             presentaciones,
+            // Va SIEMPRE, también vacío: `[]` es como el server sabe que tiene
+            // que dejar de preguntar la presa. Mismo criterio que las
+            // presentaciones de arriba.
+            presas,
             descripcion: formData.descripcion,
             ingredientes: formData.ingredientes,
             imagenUrl: formData.imagenUrl,
@@ -214,6 +225,7 @@ export const useProductosAdmin = () => {
           // En el alta sí va undefined cuando está vacío: no hay nada previo que
           // borrar, y así no se guarda un `[]` que significa lo mismo que ausente.
           presentaciones: seVendePorTamano ? presentaciones : undefined,
+          presas: presas.length > 0 ? presas : undefined,
           // El placeholder solo si no subió foto: con storage el `imagenUrl` queda
           // vacío a propósito, y la query resuelve la URL desde el id.
           imagenUrl: formData.imagenStorageId

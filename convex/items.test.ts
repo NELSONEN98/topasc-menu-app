@@ -355,6 +355,62 @@ describe("items — preparacion del jugo (agua o leche)", () => {
   });
 });
 
+describe("items — presas del almuerzo", () => {
+  const crearAlmuerzo = async (
+    t: ReturnType<typeof convexTest>,
+    extra: Record<string, unknown> = {}
+  ) => {
+    const categoriaId = await conCategoria(t);
+
+    return await comoAdmin(t).mutation(api.items.crear, {
+      categoriaId,
+      nombre: "Almurso",
+      precio: 15000,
+      ...extra,
+    });
+  };
+
+  test("guarda las presas y no toca el precio", async () => {
+    const t = convexTest(schema, modules);
+    await crearAlmuerzo(t, { presas: ["Pechuga", "Pernil"] });
+
+    const [almuerzo] = await t.query(api.items.listarMenu, {});
+
+    expect(almuerzo.presas).toEqual(["Pechuga", "Pernil"]);
+    expect(almuerzo.precio).toBe(15000);
+  });
+
+  test("limpia espacios, vacios y duplicados", async () => {
+    const t = convexTest(schema, modules);
+    // Lo que sale de tipear "Pechuga, , pernil, pechuga" en el formulario.
+    await crearAlmuerzo(t, { presas: [" Pechuga ", "", "Pernil", "pechuga"] });
+
+    const [almuerzo] = await t.query(api.items.listarMenu, {});
+    expect(almuerzo.presas).toEqual(["Pechuga", "Pernil"]);
+  });
+
+  test("una lista vacia se guarda como sin presas", async () => {
+    const t = convexTest(schema, modules);
+    await crearAlmuerzo(t, { presas: [] });
+
+    const [almuerzo] = await t.query(api.items.listarMenu, {});
+    expect(almuerzo.presas).toBeUndefined();
+  });
+
+  test("se le pueden QUITAR las presas a un producto que ya las tenia", async () => {
+    const t = convexTest(schema, modules);
+    const id = await crearAlmuerzo(t, { presas: ["Pechuga", "Pernil"] });
+
+    await comoAdmin(t).mutation(api.items.actualizar, {
+      id,
+      campos: { presas: [] },
+    });
+
+    const [almuerzo] = await t.query(api.items.listarMenu, {});
+    expect(almuerzo.presas).toBeUndefined();
+  });
+});
+
 describe("items — bebidas envasadas (regresion del Server Error)", () => {
   const crearBebida = async (
     t: ReturnType<typeof convexTest>,

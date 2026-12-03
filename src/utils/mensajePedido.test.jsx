@@ -147,6 +147,21 @@ describe('armarMensajePedido — los ítems', () => {
     expect(mensaje).toContain('* Preparación: En leche');
   });
 
+  test('la presa del almuerzo va en su propio renglón, en domicilio también', () => {
+    // El pedido a domicilio llega SOLO por este mensaje: si la presa no está
+    // acá, la cocina no tiene cómo saber si va pechuga o pernil.
+    const mensaje = armar({
+      orderType: 'delivery',
+      items: [{ name: 'Almurso', quantity: 1, price: 15000, presa: 'Pernil' }],
+      subtotal: 15000,
+      deliveryFee: 3000,
+      total: 18000,
+    });
+
+    expect(mensaje).toContain('* Presa: Pernil');
+    expect(mensaje).toContain('* Subtotal: $15.000');
+  });
+
   test('salsas, adicionales y observación', () => {
     const mensaje = armar({
       items: [

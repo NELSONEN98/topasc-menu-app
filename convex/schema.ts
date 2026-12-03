@@ -197,6 +197,26 @@ export default defineSchema({
       v.array(v.object({ tamano: v.string(), precio: v.number() }))
     ),
     /**
+     * Las presas entre las que elige el cliente: ["Pechuga", "Pernil"] en el
+     * almuerzo.
+     *
+     * NO cambian el precio — es una eleccion de cocina, no una variante con
+     * precio propio. Por eso es una lista de strings y no reusa
+     * `presentaciones`, que obliga a ponerle precio a cada fila.
+     *
+     * Este array ES el interruptor, mismo criterio que `precioConLeche` y
+     * `presentaciones`: si tiene elementos, el cliente elige presa antes de
+     * agregar el producto. No hay un booleano aparte que pueda contradecir al
+     * dato (la leccion de `llevaSalsas` y `llevaPresentacion`).
+     *
+     * Vive en el PRODUCTO y no se detecta por nombre: el almuerzo esta cargado
+     * como "almurso" y buscar palabras en el nombre ya fallo dos veces en este
+     * proyecto (ver `esBebida` en categorias).
+     *
+     * Optional: los productos que ya existen no lo tienen y no preguntan nada.
+     */
+    presas: v.optional(v.array(v.string())),
+    /**
      * LEGACY en retirada — la foto como data URI base64 DENTRO del documento.
      *
      * Es lo que revento el limite de Database I/O (1.12 GB de 1 GB): esa metrica
@@ -474,6 +494,10 @@ export default defineSchema({
         // pedido de hace un mes tiene que seguir diciendolo aunque el producto
         // ya no ofrezca la opcion.
         preparacion: v.optional(v.string()),
+        // La presa que eligio el cliente ("Pechuga", "Pernil"). Snapshot por el
+        // mismo motivo que `preparacion`: es lo que lee la cocina, y tiene que
+        // seguir diciendolo aunque manana el producto cambie sus opciones.
+        presa: v.optional(v.string()),
         // SOLO HISTORICO: ya no se escribe. El modulo de gaseosas se
         // elimino y cada sabor/tamaño es ahora su propio producto, asi que
         // ningun pedido nuevo trae este campo.

@@ -361,6 +361,30 @@
   gap: 0.5rem;
 }
 
+/*
+  Presas del almuerzo: botones del MISMO ancho que reparten la fila.
+
+  Con flex-wrap a secas cada botón mide lo que su texto, y "Pechuga" quedaba
+  más ancho que "Pernil": dos opciones equivalentes que se ven desparejas, y un
+  blanco chico para el pulgar. La grilla las iguala y llena el ancho.
+
+  `minmax(7rem, 1fr)` + auto-fit: en un celular angosto (320 px) entran dos
+  por fila igual; si el local carga una tercera presa y no entra, baja sola a
+  la fila siguiente en vez de apretar el texto o desbordar el modal.
+*/
+.detail-chips--parejas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+
+.detail-chips--parejas .detail-chip {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ============================================================
    CARTA DE SOLO LECTURA (/menu) — los precios se leen, no se eligen
    ============================================================ */

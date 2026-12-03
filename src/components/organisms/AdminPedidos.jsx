@@ -111,6 +111,11 @@ export const AdminPedidos = () => {
                   <span className="pedido-item__cant">{item.cantidad}×</span>
                   <div className="pedido-item__detalle">
                     <span className="pedido-item__nombre">{item.nombreSnapshot}</span>
+                    {/* Primero de todo: es lo que define QUE plato se arma,
+                        no un agregado del pedido. */}
+                    {item.presa && (
+                      <span className="pedido-item__extra">Presa: {item.presa}</span>
+                    )}
                     {/* Va primero y no al final: es lo que define COMO se
                         prepara el jugo, no un agregado del pedido. */}
                     {item.preparacion && (

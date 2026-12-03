@@ -56,6 +56,11 @@ export const ProductModal = ({
     // mano para un conjunto de tamaños que es FIJO. Se convierte a array al
     // guardar (ver useProductosAdmin).
     presentaciones: {},
+    // Texto separado por comas ("Pechuga, Pernil") y no una lista de filas: son
+    // dos o tres palabras cortas, y un input con "+ agregar" por cada una es mas
+    // formulario del que el dato merece. Se parte en array al guardar (ver
+    // useProductosAdmin) y el servidor limpia vacios y duplicados.
+    presas: '',
     descripcion: '',
     ingredientes: [],
     imagenUrl: '',
@@ -97,6 +102,7 @@ export const ProductModal = ({
         presentaciones: Object.fromEntries(
           (product.presentaciones ?? []).map((p) => [p.tamano, p.precio])
         ),
+        presas: (product.presas ?? []).join(', '),
         descripcion: product.descripcion || '',
         ingredientes: product.ingredientes || [],
         imagenUrl: product.imagenUrl || '',
@@ -134,6 +140,7 @@ export const ProductModal = ({
         marca: '',
         sabor: '',
         presentaciones: {},
+        presas: '',
         descripcion: '',
         ingredientes: [],
         imagenUrl: '',
@@ -352,6 +359,9 @@ export const ProductModal = ({
         marca: mismoTipo ? prev.marca : '',
         sabor: mismoTipo ? prev.sabor : '',
         presentaciones: mismasVariantes ? prev.presentaciones : {},
+        // El campo se esconde en bebidas: si quedara cargado, una gaseosa le
+        // pediria al cliente elegir entre pechuga y pernil.
+        presas: aBebidas ? '' : prev.presas,
       };
     });
   };
@@ -542,6 +552,33 @@ export const ProductModal = ({
                 Para los jugos. Si le pones precio, el cliente elige{' '}
                 <strong>en agua</strong> o <strong>en leche</strong> antes de agregarlo, y el
                 precio de arriba pasa a ser el de agua. Dejalo vacío en todo lo demás.
+              </small>
+            </div>
+            )}
+
+            {/*
+              Fuera de las bebidas, igual que "Lleva salsas": a un jugo no se le
+              elige presa. La segunda condición es la misma válvula que el precio
+              con leche: si el producto YA tiene presas cargadas, el campo se ve
+              aunque la categoría sea de bebidas, para poder sacarlas.
+            */}
+            {(!esCategoriaDeBebida(categorias, formData.categoriaId) ||
+              formData.presas !== '') && (
+            <div className="form-group">
+              <label htmlFor="presas">Presas a elegir</label>
+              <input
+                id="presas"
+                type="text"
+                name="presas"
+                value={formData.presas}
+                onChange={handleChange}
+                placeholder="Ej: Pechuga, Pernil"
+                autoComplete="off"
+              />
+              <small className="form-ayuda">
+                Separadas por coma. Si cargás dos o más, el cliente{' '}
+                <strong>tiene que elegir una</strong> antes de agregarlo, y el precio no
+                cambia. Dejalo vacío si el producto no lleva presa.
               </small>
             </div>
             )}

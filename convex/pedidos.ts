@@ -16,6 +16,9 @@ const itemValidator = v.object({
   // Como se preparo el jugo: "En agua" o "En leche". Es lo que lee la cocina,
   // asi que viaja como snapshot igual que el nombre y el precio.
   preparacion: v.optional(v.string()),
+  // La presa del almuerzo ("Pechuga", "Pernil"). No toca el precio: el de la
+  // linea sigue viajando en `precioSnapshot`.
+  presa: v.optional(v.string()),
   presentacion: v.optional(
     v.object({ sabor: v.string(), tamano: v.string() })
   ),

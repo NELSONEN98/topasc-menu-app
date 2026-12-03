@@ -50,6 +50,8 @@ const renglon = (etiqueta, valor) =>
 const bloqueDeItem = (item, indice, formatearPrecio) => {
   const renglones = [
     renglon('Cantidad', item.quantity),
+    // La presa del almuerzo, arriba de todo: es lo que define qué plato se arma.
+    renglon('Presa', item.presa),
     // Antes que las salsas y en su propio renglón: sin esto el local no sabe si
     // el jugo va en agua o en leche, que es la diferencia entre prepararlo bien
     // y prepararlo mal.

@@ -38,6 +38,7 @@ export const ProductDetailModal = ({
   const [cantidad, setCantidad] = useState(1);
   const [preparacion, setPreparacion] = useState(null);
   const [tamano, setTamano] = useState(null);
+  const [presa, setPresa] = useState(null);
 
   /*
    * Una bebida NUNCA pide salsas, sin importar que diga el dato guardado.
@@ -146,7 +147,25 @@ export const ProductDetailModal = ({
     presentaciones.find((p) => p.tamano === (tamano ?? tamanoUnico)) ?? null;
   const tamanoResuelto = !ofreceTamano || tamanoElegido !== null;
 
-  const puedeAgregar = salsaResuelta && preparacionResuelta && tamanoResuelto;
+  /*
+   * Presa del almuerzo: pechuga o pernil.
+   *
+   * La opcion existe si el producto trae `presas` cargadas — ese array ES el
+   * interruptor, igual que `presentaciones` (ver schema.ts). NO toca el precio:
+   * es una decision de cocina, no una variante con precio propio.
+   *
+   * Con UNA sola presa no hay nada que elegir: queda elegida de entrada y no se
+   * dibuja, mismo criterio que el tamaño unico. Igual viaja al pedido, asi la
+   * cocina no tiene que deducirla.
+   */
+  const presas = product.presas ?? SIN_DATOS;
+  const presaUnica = presas.length === 1 ? presas[0] : null;
+  const ofrecePresa = presas.length > 1;
+  const presaElegida = presas.includes(presa) ? presa : presaUnica;
+  const presaResuelta = !ofrecePresa || presaElegida !== null;
+
+  const puedeAgregar =
+    salsaResuelta && preparacionResuelta && tamanoResuelto && presaResuelta;
 
   // El precio de la preparacion REEMPLAZA al del producto, no se suma: el de
   // agua ya es `product.precio`. El del tamaño elegido funciona igual.
@@ -208,6 +227,7 @@ export const ProductDetailModal = ({
             precio: tamanoElegido.precio,
           }
         : null,
+      presa: presaElegida,
       comentario,
       cantidad,
     });
@@ -350,6 +370,62 @@ export const ProductDetailModal = ({
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {/* En la carta la presa se MUESTRA, no se elige: el cliente tiene que
+              saber que el almuerzo viene en pechuga o pernil para pedírselo al
+              mozo. Mismas pastillas que las salsas incluidas. */}
+          {soloLectura && ofrecePresa && (
+            <div className="detail-section">
+              <div className="detail-section__header">
+                <span className="detail-section__title">Presa a elección</span>
+              </div>
+              <ul className="detail-salsas-chips">
+                {presas.map((opcion) => (
+                  <li key={opcion} className="detail-salsas-chip">
+                    {opcion}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/*
+            Antes que todo lo demás: es lo primero que la cocina necesita saber
+            del almuerzo. Botones y no desplegable: son dos o tres opciones cortas
+            y se eligen de un toque.
+
+            Sin precio en cada botón, a diferencia de la preparación del jugo: la
+            presa no cambia lo que se cobra, y un precio repetido en los dos
+            botones invita a buscar una diferencia que no existe.
+          */}
+          {ofrecePresa && !soloLectura && (
+            <div className="detail-section">
+              <div className="detail-section__header">
+                <span className="detail-section__title">¿Qué presa querés?</span>
+                <span className="detail-section__badge detail-section__badge--required">
+                  Obligatorio
+                </span>
+              </div>
+
+              <div
+                className="detail-chips detail-chips--parejas"
+                role="group"
+                aria-label="Presa del almuerzo"
+              >
+                {presas.map((opcion) => (
+                  <button
+                    key={opcion}
+                    type="button"
+                    className={`detail-chip ${presaElegida === opcion ? 'is-selected' : ''}`}
+                    onClick={() => setPresa(opcion)}
+                    aria-pressed={presaElegida === opcion}
+                  >
+                    <span className="detail-chip__nombre">{opcion}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -579,14 +655,16 @@ export const ProductDetailModal = ({
                   preparacion. */}
               {puedeAgregar
                 ? `Agregar · ${formatPrice(total)}`
-                : !tamanoResuelto
-                  // La misma pregunta de la categoría: el texto dice QUE falta, y
-                  // "Elegí el tamaño" en unas alitas mandaría a buscar un tamaño
-                  // que el producto no tiene.
-                  ? pregunta
-                  : !preparacionResuelta
-                    ? 'Elegí la preparación'
-                    : 'Elegí una salsa'}
+                : !presaResuelta
+                  ? 'Elegí la presa'
+                  : !tamanoResuelto
+                    // La misma pregunta de la categoría: el texto dice QUE falta, y
+                    // "Elegí el tamaño" en unas alitas mandaría a buscar un tamaño
+                    // que el producto no tiene.
+                    ? pregunta
+                    : !preparacionResuelta
+                      ? 'Elegí la preparación'
+                      : 'Elegí una salsa'}
             </button>
           </div>
         </div>

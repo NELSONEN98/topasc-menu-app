@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProductDetailModal } from './ProductDetailModal';
-import { CartProvider } from '../../context/CartContext';
+import { CartProvider, useCart } from '../../context/CartContext';
 
 const CATEGORIAS = [
   { _id: 'cat_comida', nombre: 'Salchipapas' },
@@ -291,6 +291,133 @@ describe('ProductDetailModal — preparación del jugo', () => {
     expect(screen.getByRole('button', { name: /Agregar/ })).toBeEnabled();
   });
 });
+
+describe('ProductDetailModal — presa del almuerzo', () => {
+  // Con un nombre mal escrito a proposito: asi esta cargado en produccion, y la
+  // pregunta tiene que salir del campo `presas`, nunca del nombre.
+  const ALMUERZO = {
+    _id: 'item_almuerzo',
+    nombre: 'Almurso',
+    categoriaId: 'cat_comida',
+    precio: 15000,
+    llevaSalsas: false,
+    presas: ['Pechuga', 'Pernil'],
+  };
+
+  // Muestra lo que quedo en el carrito, para verificar lo que viaja a la cuenta
+  // y no solo lo que se dibuja en el modal.
+  const VerCarrito = () => {
+    const { cartItems } = useCart();
+    return <output data-testid="carrito">{JSON.stringify(cartItems)}</output>;
+  };
+
+  const abrirConCarrito = (product) =>
+    render(
+      <CartProvider>
+        <ProductDetailModal
+          product={product}
+          salsas={SALSAS}
+          categorias={CATEGORIAS}
+          onClose={() => {}}
+        />
+        <VerCarrito />
+      </CartProvider>
+    );
+
+  const carrito = () => JSON.parse(screen.getByTestId('carrito').textContent);
+
+  test('pregunta la presa y bloquea el agregar hasta elegir', () => {
+    abrir(ALMUERZO);
+
+    expect(screen.getByText(/Qué presa querés/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pechuga' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pernil' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Elegí la presa/ })).toBeDisabled();
+  });
+
+  test('elegir la presa NO cambia el precio', async () => {
+    const usuario = userEvent.setup();
+    abrir(ALMUERZO);
+
+    await usuario.click(screen.getByRole('button', { name: 'Pernil' }));
+
+    const agregar = screen.getByRole('button', { name: /Agregar/ });
+    expect(agregar).toBeEnabled();
+    expect(agregar).toHaveTextContent('15.000');
+    // Tampoco se muestra un "desde": no hay precio que varíe.
+    expect(screen.queryByText(/desde/)).not.toBeInTheDocument();
+  });
+
+  test('la presa elegida llega al carrito al mismo precio', async () => {
+    const usuario = userEvent.setup();
+    abrirConCarrito(ALMUERZO);
+
+    await usuario.click(screen.getByRole('button', { name: 'Pechuga' }));
+    await usuario.click(screen.getByRole('button', { name: /Agregar/ }));
+
+    const [linea] = carrito();
+    expect(linea.presa).toBe('Pechuga');
+    expect(linea.price).toBe(15000);
+  });
+
+  test('pechuga y pernil del mismo almuerzo van en líneas separadas', async () => {
+    // Si se fusionaran en "2x", la cocina leeria las dos de la misma presa.
+    const usuario = userEvent.setup();
+
+    render(
+      <CartProvider>
+        <AgregarDosPresas product={ALMUERZO} />
+        <VerCarrito />
+      </CartProvider>
+    );
+    await usuario.click(screen.getByRole('button', { name: 'agregar las dos' }));
+
+    const lineas = carrito();
+    expect(lineas).toHaveLength(2);
+    expect(lineas.map((l) => l.presa).sort()).toEqual(['Pechuga', 'Pernil']);
+  });
+
+  test('con una sola presa no pregunta y la manda igual', async () => {
+    const usuario = userEvent.setup();
+    abrirConCarrito({ ...ALMUERZO, presas: ['Pechuga'] });
+
+    expect(screen.queryByText(/Qué presa querés/)).not.toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: /Agregar/ }));
+
+    expect(carrito()[0].presa).toBe('Pechuga');
+  });
+
+  test('un producto sin presas no pregunta nada', () => {
+    abrir({ ...ALMUERZO, presas: undefined });
+
+    expect(screen.queryByText(/Qué presa querés/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Agregar/ })).toBeEnabled();
+  });
+
+  test('en la carta de solo lectura se muestran, no se eligen', () => {
+    abrir(ALMUERZO, { soloLectura: true });
+
+    expect(screen.getByText(/Presa a elección/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pechuga' })).not.toBeInTheDocument();
+  });
+});
+
+// Agrega el mismo producto con dos presas distintas por el contrato real del
+// carrito, sin depender de abrir y cerrar el modal dos veces.
+const AgregarDosPresas = ({ product }) => {
+  const { addToCart } = useCart();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        addToCart(product, { presa: 'Pechuga' });
+        addToCart(product, { presa: 'Pernil' });
+      }}
+    >
+      agregar las dos
+    </button>
+  );
+};
 
 describe('ProductDetailModal — carta de solo lectura (/menu)', () => {
   const SALCHI = {

@@ -78,6 +78,35 @@ const sinPresentacionesVacias = (
 };
 
 /**
+ * Limpia la lista de presas del almuerzo: recorta espacios, saca las vacias y
+ * los duplicados.
+ *
+ * El formulario la escribe como texto separado por comas, asi que "Pechuga, ,
+ * pernil, Pechuga" es una entrada realista. Sin esto el cliente veria un boton
+ * en blanco o dos "Pechuga" iguales. Los duplicados se comparan sin mayusculas:
+ * "Pechuga" y "pechuga" son el mismo boton para el cliente.
+ *
+ * Una lista que queda vacia se guarda como `undefined`, que es lo que borra el
+ * campo en un patch y lo que apaga la pregunta (el array ES el interruptor).
+ */
+const sinPresasVacias = (presas?: string[]) => {
+  if (presas === undefined) return undefined;
+
+  const vistas = new Set<string>();
+  const limpias: string[] = [];
+
+  for (const presa of presas) {
+    const nombre = presa.trim();
+    const clave = nombre.toLocaleLowerCase("es");
+    if (nombre === "" || vistas.has(clave)) continue;
+    vistas.add(clave);
+    limpias.push(nombre);
+  }
+
+  return limpias.length > 0 ? limpias : undefined;
+};
+
+/**
  * El precio que muestra la tarjeta cuando el producto se vende por tamaños: el
  * MAS BARATO, que es el que acompaña al "desde $X".
  *
@@ -233,6 +262,7 @@ export const crear = mutation({
     presentaciones: v.optional(
       v.array(v.object({ tamano: v.string(), precio: v.number() }))
     ),
+    presas: v.optional(v.array(v.string())),
     imagenUrl: v.optional(v.string()),
     imagenStorageId: v.optional(v.id("_storage")),
     llevaSalsas: v.optional(v.boolean()),
@@ -261,6 +291,7 @@ export const crear = mutation({
       activo: true,
       precioConLeche: sinPrecioEnCero(args.precioConLeche),
       presentaciones,
+      presas: sinPresasVacias(args.presas),
       // Cuando se vende por tamaños, el precio de arriba es el "desde $X" de la
       // tarjeta y se deriva del mas barato. Ver `precioDesde`.
       precio: precioDesde(presentaciones, args.precio),
@@ -289,6 +320,7 @@ export const actualizar = mutation({
       presentaciones: v.optional(
         v.array(v.object({ tamano: v.string(), precio: v.number() }))
       ),
+      presas: v.optional(v.array(v.string())),
       imagenUrl: v.optional(v.string()),
       imagenStorageId: v.optional(v.id("_storage")),
       disponible: v.optional(v.boolean()),
@@ -337,6 +369,12 @@ export const actualizar = mutation({
       }
 
       campos = { ...campos, imagenUrl: undefined };
+    }
+
+    // Vaciar el campo llega como `[]` y significa "deja de preguntar la presa":
+    // `undefined` en un patch es lo que borra el campo.
+    if (campos.presas !== undefined) {
+      campos = { ...campos, presas: sinPresasVacias(campos.presas) };
     }
 
     // Destildar todos los productos llega como `[]` y significa "no tapes

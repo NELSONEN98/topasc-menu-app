@@ -25,6 +25,7 @@ const toCartItem = (product, opciones = {}) => {
     comentario = '',
     presentacion = null,
     preparacion = null,
+    presa = null,
   } = opciones;
   const id = product._id ?? product.id;
   // La presentacion de gaseosa REEMPLAZA el precio del producto, no lo suma.
@@ -52,9 +53,13 @@ const toCartItem = (product, opciones = {}) => {
   // en leche se fusionarian en una linea y el segundo se cobraria al precio del
   // primero.
   const preparacionKey = preparacion?.etiqueta ?? '';
+  // La presa tambien: no cambia el precio, pero un almuerzo de pechuga y uno de
+  // pernil fusionados en "2x" le dirian a la cocina que los dos son de la
+  // primera presa elegida.
+  const presaKey = presa ?? '';
 
   return {
-    lineId: `${id}::${salsasKey}::${extrasKey}::${presentacionKey}::${preparacionKey}::${comentario.trim()}`,
+    lineId: `${id}::${salsasKey}::${extrasKey}::${presentacionKey}::${preparacionKey}::${presaKey}::${comentario.trim()}`,
     id,
     name: product.nombre ?? product.name,
     price: precioBase + precioExtras,
@@ -69,6 +74,7 @@ const toCartItem = (product, opciones = {}) => {
     // Solo la etiqueta: el precio ya quedo aplicado arriba y repetirlo seria
     // una segunda fuente de verdad que puede desincronizarse.
     preparacion: preparacion?.etiqueta ?? null,
+    presa,
     comentario: comentario.trim(),
   };
 };
