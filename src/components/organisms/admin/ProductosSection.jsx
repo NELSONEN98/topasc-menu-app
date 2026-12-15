@@ -105,7 +105,13 @@ export const ProductosSection = () => {
                     📷
                   </div>
                 ) : (
-                  <img src={item.imagenUrl} alt={item.nombre} className="admin-table-img" />
+                  <img
+                    src={item.imagenUrl}
+                    alt={item.nombre}
+                    className="admin-table-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 )}
 
                 <div className="admin-table-cell-name">

@@ -17,6 +17,8 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
         src={item.image}
         alt={item.name}
         className="cart-item__image"
+        loading="lazy"
+        decoding="async"
         onError={(e) => {
           e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=400&fit=crop';
         }}

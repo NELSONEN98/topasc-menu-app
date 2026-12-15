@@ -36,6 +36,8 @@ export const ItemCard = ({ product, onAddToCart, cartItems = [] }) => {
         src={product.image}
         alt={product.name}
         className="item-row-image"
+        loading="lazy"
+        decoding="async"
         onError={(e) => {
           e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop';
         }}

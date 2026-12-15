@@ -5,9 +5,9 @@ import { useNotificacion } from '../context/NotificacionContext';
 import { mensajeDeError } from '../utils/mensajeDeError';
 import { resizeImageToBlob } from '../utils/resizeImage';
 
-// El Hero ocupa todo el ancho de la pantalla, asi que 800px (el default de
-// resizeImage, pensado para miniaturas de producto) se ve blando. 1600px
-// cubre un celular de 400px logicos a 3x y todavia pesa poco.
+// El Hero ocupa todo el ancho de la pantalla, asi que 600px (el default de
+// resizeImageToBlob, pensado para fotos de producto) se ve blando. 1600px
+// cubre un celular de 400px logicos a 3x y, al salir en WebP, todavia pesa poco.
 const ANCHO_MAXIMO = 1600;
 const CALIDAD = 0.82;
 

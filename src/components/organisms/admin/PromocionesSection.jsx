@@ -86,7 +86,13 @@ export const PromocionesSection = () => {
               return (
               <div key={promo._id} className="admin-table-row admin-table-row-promos">
                 {promo.imagenUrl ? (
-                  <img src={promo.imagenUrl} alt={promo.nombre} className="admin-table-img" />
+                  <img
+                    src={promo.imagenUrl}
+                    alt={promo.nombre}
+                    className="admin-table-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <div className="admin-table-img admin-table-img--empty" title="Sin imagen">
                     📷

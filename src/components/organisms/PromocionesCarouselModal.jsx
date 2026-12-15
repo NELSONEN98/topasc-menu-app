@@ -40,7 +40,12 @@ export const PromocionesCarouselModal = ({ promociones, onClose, onPedir }) => {
 
         {promocion.imagenUrl && (
           <div className="promo-modal-imagen">
-            <img src={promocion.imagenUrl} alt={promocion.nombre} />
+            <img
+              src={promocion.imagenUrl}
+              alt={promocion.nombre}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         )}
 
